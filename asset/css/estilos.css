@@ -130,6 +130,8 @@ img, svg, video {
    4. NAVBAR SUPERIOR
    ========================================================= */
 .navbar-top {
+    position: relative;
+    z-index: 1032;
     min-height: 74px;
     margin-left: var(--sidebar-width);
     padding: 16px 32px;

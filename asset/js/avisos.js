@@ -191,7 +191,10 @@
         if (ruta.endsWith('/cambiar_estado.php')) return { mensaje: '¿Cambiar el estado de este registro? Esta acción puede afectar su disponibilidad en el sistema.', aceptar: 'Cambiar estado' };
         if (ruta.endsWith('/citas/cancelar.php') && (!form.elements.estado || form.elements.estado.value === 'Cancelada')) return { mensaje: '¿Cancelar esta cita? Se conservará el registro.', aceptar: 'Cancelar cita', destructivo: true };
         if (ruta.endsWith('/roles/actualizar.php')) return { mensaje: '¿Guardar los permisos y el estado de este rol? Los cambios pueden modificar el acceso de sus usuarios.', aceptar: 'Guardar permisos' };
-        return null;
+        // Los formularios POST restantes realizan una escritura o acción del usuario.
+        // El inicio y cierre de sesión son excepciones porque no guardan información.
+        if (ruta.endsWith('/login.php') || ruta.endsWith('/cerrar_sesion.php')) return null;
+        return { titulo: 'Confirmar guardado', mensaje: '¿Deseas guardar los cambios realizados?', aceptar: 'Guardar' };
     }
 
     async function confirmarFormulario(form, opciones, boton) {
@@ -245,7 +248,12 @@
         root.querySelectorAll('[data-ui-aviso]:not([data-ui-integrado])').forEach(aviso => {
             aviso.dataset.uiIntegrado = 'true';
             const tipo = aviso.classList.contains('alert-success') ? 'success' : aviso.classList.contains('alert-danger') ? 'error' : aviso.classList.contains('alert-warning') ? 'warning' : 'info';
-            // El mensaje del servidor ya está en la página; no se duplica en un popup.
+            if (tipo === 'success') {
+                const mensaje = aviso.textContent.trim();
+                if (mensaje) toast(mensaje, { tipo: 'success', duracion: 5000 });
+                aviso.remove();
+                return;
+            }
             aviso.hidden = false;
             aviso.setAttribute('role', tipo === 'error' || tipo === 'warning' ? 'alert' : 'status');
         });

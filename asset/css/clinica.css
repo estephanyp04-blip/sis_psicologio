@@ -19,3 +19,176 @@
 .estadisticas-distribucion-pista>span { display:block; height:100%; background:#6854a8; border-radius:6px; }
 @media(max-width:600px) { .clinica-comparadores { grid-template-columns:minmax(0,1fr); } .clinica-filtros { grid-template-columns:minmax(0,1fr); padding:1rem; } .clinica-navegacion .btn { width:100%; } }
 @media print { .clinica-comparacion { min-width:0; font-size:9px; } .clinica-cronologia details { break-inside:avoid; } }
+
+/* Presentación compacta del resumen general, alineada con el panel principal. */
+.estadisticas-page {
+    padding-top: 18px;
+    background: #fcfaf8;
+}
+.estadisticas-page .estadisticas-cabecera {
+    align-items: flex-start;
+    margin: 0 0 20px;
+}
+.estadisticas-page .estadisticas-cabecera h1 {
+    margin: 0 0 4px;
+    font-size: 1.55rem;
+}
+.estadisticas-page .estadisticas-cabecera p {
+    max-width: 620px;
+    font-size: .82rem;
+    line-height: 1.5;
+}
+.estadisticas-page .estadisticas-cabecera .btn {
+    flex: none;
+    background: #fff;
+}
+.estadisticas-page > .container-fluid > .h4 {
+    margin: 0 0 10px;
+    font-size: 1rem;
+}
+.estadisticas-page .clinica-navegacion {
+    margin: 0 0 14px;
+}
+.estadisticas-page .clinica-navegacion .btn {
+    border-radius: 7px;
+    font-size: .78rem;
+    padding: .42rem .75rem;
+}
+.estadisticas-page .clinica-filtros {
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: .75rem;
+    margin: 0 0 14px;
+    padding: 14px;
+    border-radius: 9px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .03);
+}
+.estadisticas-page .clinica-filtros label {
+    font-size: .74rem;
+}
+.estadisticas-page .clinica-filtros input,
+.estadisticas-page .clinica-filtros select {
+    min-height: 38px;
+    font-size: .8rem;
+}
+.estadisticas-page .clinica-acciones {
+    align-self: end;
+}
+.estadisticas-page .clinica-acciones .btn {
+    font-size: .8rem;
+    white-space: nowrap;
+}
+.estadisticas-page .clinica-acciones a {
+    font-size: .76rem;
+}
+.estadisticas-page .estadisticas-contexto {
+    margin: 0 0 14px;
+    padding: 9px 12px;
+    border-left: 2px solid #cbd5e1;
+    background: rgba(255, 255, 255, .7);
+    font-size: .72rem;
+    line-height: 1.5;
+}
+.estadisticas-page .estadisticas-tarjetas {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+}
+.estadisticas-page .estadisticas-tarjeta {
+    min-width: 0;
+    padding: 15px 17px;
+    border-radius: 8px;
+    box-shadow: none;
+}
+.estadisticas-page .estadisticas-tarjeta h3 {
+    margin: 0 0 5px;
+    color: #64748b;
+    font-size: .74rem;
+    font-weight: 500;
+    line-height: 1.4;
+}
+.estadisticas-page .estadisticas-tarjeta strong {
+    color: #14233d;
+    font-size: 1.72rem;
+}
+.estadisticas-page .estadisticas-tarjeta p {
+    margin: 5px 0 0;
+    font-size: .7rem;
+    line-height: 1.45;
+}
+.estadisticas-page .estadisticas-clinicas-grid {
+    gap: 0 12px;
+}
+.estadisticas-page .estadisticas-clinicas-grid .estadisticas-panel {
+    margin-bottom: 12px;
+    padding: 15px 16px;
+    border-radius: 8px;
+    box-shadow: none;
+}
+.estadisticas-page .estadisticas-panel h2 {
+    margin-bottom: 5px;
+    font-size: .88rem;
+}
+.estadisticas-page .estadisticas-panel > p {
+    margin-bottom: 12px;
+    font-size: .72rem;
+    line-height: 1.45;
+}
+.estadisticas-page .estadisticas-distribucion {
+    margin-top: 12px;
+}
+.estadisticas-page .estadisticas-distribucion li {
+    margin-bottom: 11px;
+}
+.estadisticas-page .estadisticas-distribucion-rotulo {
+    font-size: .72rem;
+}
+.estadisticas-page .estadisticas-distribucion-rotulo > strong {
+    font-size: .7rem;
+}
+.estadisticas-page .estadisticas-distribucion-pista {
+    height: 7px;
+    margin: .35rem 0;
+    background: #f0f3f9;
+}
+.estadisticas-page .estadisticas-distribucion-pista > span {
+    background: #527dff;
+}
+.estadisticas-page .estadisticas-distribucion li:nth-child(3n + 2) .estadisticas-distribucion-pista > span {
+    background: #f59e0b;
+}
+.estadisticas-page .estadisticas-distribucion li:nth-child(3n) .estadisticas-distribucion-pista > span {
+    background: #fdba74;
+}
+.estadisticas-page .estadisticas-nota {
+    margin-top: 4px;
+    border-radius: 0 7px 7px 0;
+    font-size: .74rem;
+}
+@media (max-width: 850px) {
+    .estadisticas-page .estadisticas-clinicas-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 600px) {
+    .estadisticas-page {
+        padding-top: 10px;
+    }
+    .estadisticas-page .estadisticas-cabecera {
+        gap: 12px;
+    }
+    .estadisticas-page .estadisticas-cabecera h1 {
+        font-size: 1.3rem;
+    }
+    .estadisticas-page .estadisticas-tarjetas,
+    .estadisticas-page .estadisticas-clinicas-grid {
+        grid-template-columns: 1fr;
+    }
+    .estadisticas-page .clinica-filtros {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@media print {
+    .estadisticas-page {
+        background: #fff;
+    }
+}
