@@ -27,13 +27,13 @@ Configurar en el entorno del proceso PHP:
 
 Apache y CLI pueden tener entornos distintos. `.env` no se carga automáticamente. Si TLS termina en un proxy, configurar HTTPS en el servidor de confianza; el código no confía en `X-Forwarded-Proto` suministrado por el cliente. Producción devuelve 426 ante HTTP y envía HSTS en HTTPS. Configurar la redirección HTTP→HTTPS en el servidor usando el nombre oficial del servicio. Comprobar certificado, cookies, HSTS y cabeceras desde fuera del hosting antes de habilitarlo.
 
-En Nginx u otro servidor, bloquear `.git`, `.vscode`, `config`, `includes`, `database`, `tests`, `herramientas`, `seguridad`, archivos SQL/Markdown/copias/secretos e imágenes `derivaciones/evidencia_*`. No suponer que `.htaccess` se interpreta allí. Desactivar listados de directorios y excluir respaldos del paquete público. Estos bloqueos deben probarse mediante HTTP y con sesión, además de comprobar las rutas de PHP.
+En Nginx u otro servidor, bloquear `.git`, `.vscode`, `config`, `includes`, `database`, `tests`, `herramientas`, `seguridad`, `documentacion`, archivos SQL/Markdown/copias/secretos e imágenes `derivaciones/evidencia_*`. No suponer que `.htaccess` se interpreta allí. Desactivar listados de directorios y excluir respaldos del paquete público. Estos bloqueos deben probarse mediante HTTP y con sesión, además de comprobar las rutas de PHP.
 
 ## Migración aditiva 016
 
 **Estado local al 19/11/2026: aplicada y verificada.** Se creó una copia real cifrada fuera de la raíz web, con clave en una carpeta separada; se verificaron sus hashes y el descifrado de los archivos. Se aplicaron exclusivamente las 16 operaciones pendientes de 016. La comparación de los datos previos fue idéntica, el comprobador quedó en cero y las consultas de acceso y auditoría funcionaron. Se retiró `.mantenimiento`. No se ensayó restauración de esa copia real; la restauración funcional está validada con datos sintéticos. Este resultado sustituye el estado pendiente y el rechazo automático registrados el 17/11/2026.
 
-La migración 017 del 20/11/2026 retira el módulo independiente y conserva sus registros como anexos de las historias clínicas. Exige mantenimiento, respaldo cifrado reciente y validación de huellas e integridad. Procedimiento vigente en [database/README.md](../database/README.md) e [informe de retiro](../documentacion/RETIRO_SEGUIMIENTOS_2026-11-20.md).
+La migración 017 del 20/11/2026 retira el módulo independiente y conserva sus registros como anexos de las historias clínicas. Exige mantenimiento, respaldo cifrado reciente y validación de huellas e integridad. El procedimiento vigente está en [database/README.md](../database/README.md); los documentos históricos completos se conservan en el historial de Git.
 
 La aplicación requiere 016 antes del siguiente uso. Se incorporan versiones de sesión para usuarios/roles, metadatos históricos de auditoría, `historia_versiones` y ocho triggers. No se reescriben expedientes ni se intenta reconstruir la identidad de eventos antiguos. Los campos históricos añadidos quedan nulos para esos eventos. Las sesiones existentes se invalidan al faltarles la versión nueva.
 

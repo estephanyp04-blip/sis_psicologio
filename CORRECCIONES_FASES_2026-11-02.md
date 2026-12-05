@@ -1,6 +1,6 @@
 # Correcciones por fases: entrega y comprobación
 
-Nota del 19/11/2026: se conserva este documento como antecedente. El seguimiento vigente compara historias y sus versiones en Estadísticas y análisis; las altas independientes están retiradas. Las nuevas definiciones de atención y la propuesta de actualización académica están en [el informe de seguimiento](documentacion/SEGUIMIENTO_PSICOLOGICO_2026-11-19.md).
+Nota del 19/11/2026: se conserva este documento como antecedente. El seguimiento vigente compara historias y sus versiones en Estadísticas y análisis; las altas independientes están retiradas. Para el flujo actual, consultar `README.md` y `tests/README.md`.
 
 Fecha: 2 de noviembre de 2026. Alcance confirmado: una sola unidad educativa, U.E. Cañada Pailita «B». No se incorporan otros colegios, eliminación definitiva de expedientes ni permisos nuevos basados solamente en contradicciones del Word.
 

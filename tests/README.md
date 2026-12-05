@@ -24,7 +24,7 @@ Resultados finales: retiro 87; estadísticas clínicas 224 y 19 verificaciones e
 
 Se comprueban gestión y curso histórico, indicadores individuales, aislamiento entre estudiantes, permisos, CSRF, rollback, rutas antiguas GET/POST con 404 para cuatro roles, ausencia de formularios independientes y de enlaces retirados, filtros y adaptación móvil. Las inserciones directas de anexos ocurren únicamente en fixtures ficticias; no existe un endpoint de alta de anexos.
 
-Inventario, requerimientos, casos de uso, modelo y resultados detallados en [el informe vigente](../documentacion/RETIRO_SEGUIMIENTOS_2026-11-20.md). Las secciones siguientes conservan resultados y definiciones de entregas anteriores; sus referencias al archivo `seguimientos`, redirecciones o conteos por sesiones quedan sustituidas por esta entrega.
+La cobertura ejecutable está en las suites de esta carpeta; los resultados anteriores conservados en las secciones siguientes son antecedentes. Sus referencias al archivo `seguimientos`, redirecciones o conteos por sesiones quedan sustituidas por esta entrega. El modelo vigente se genera a partir del SQL con `herramientas/generar_modelo_er.php`.
 
 ## Avisos centralizados (19/11/2026)
 
@@ -34,7 +34,7 @@ Inventario, requerimientos, casos de uso, modelo y resultados detallados en [el 
 
 No necesita MySQL. Comprueba el puente PHP y 39 condiciones de interfaz dentro de Chrome a 1440, 768, 390 y 320 px, con formularios y datos sintéticos. Incluye foco, teclado, cola, privacidad, recuperación, validación, cambios sin guardar, envíos repetidos y sesión 401. Para guardar capturas, configurar `CAPTURAS_AVISOS` con una carpeta existente.
 
-La fixture del recorrido `historias_derivaciones.php --navegador` ahora copia también los recursos locales CSS y JavaScript para verificar la integración real. Inventario y resultados: [informe de avisos](../documentacion/AVISOS_CENTRALIZADOS_2026-11-19.md).
+La fixture del recorrido `historias_derivaciones.php --navegador` copia también los recursos locales CSS y JavaScript para verificar la integración real.
 
 ## Modelo vigente: historias y versiones (19/11/2026)
 
@@ -54,7 +54,7 @@ Cobertura nueva: alta de historia → edición con estado anterior completo → 
 
 Las pruebas de fases y trazabilidad usan inserciones directas de archivo únicamente en sus bases sintéticas para verificar compatibilidad; esas inserciones no restauran un endpoint de escritura en la aplicación. El navegador recorre ahora el formulario de historia y sus versiones.
 
-Resultados de esta entrega se consolidan en el [informe técnico](../documentacion/SEGUIMIENTO_PSICOLOGICO_2026-11-19.md). Chrome verificó la comparación a 1440, 390 y 360 px (16 comprobaciones por ancho), y el recorrido de trazabilidad (35). Para conservar capturas sintéticas, configurar `CAPTURAS_SEGUIMIENTO` con una carpeta privada existente.
+Chrome verificó la comparación a 1440, 390 y 360 px (16 comprobaciones por ancho), y el recorrido de trazabilidad (35). Para conservar capturas sintéticas, configurar `CAPTURAS_SEGUIMIENTO` con una carpeta privada existente.
 
 En una ejecución de historias con Chrome, las 213 comprobaciones funcionales y 19 del navegador pasaron, pero Windows mantuvo bloqueados dos archivos de su perfil temporal durante la limpieza. La revisión automática rechazó la retirada posterior de esa carpeta («blocked by policy», sin detalle). No contiene expedientes reales. Esta incidencia de limpieza no modifica los resultados funcionales ni la aplicación.
 

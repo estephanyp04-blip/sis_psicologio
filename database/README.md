@@ -22,7 +22,7 @@ Remove-Item -LiteralPath .mantenimiento
 
 No usar `--instalar` sobre datos existentes. En instalaciones nuevas, el SQL ya incluye el archivo clínico integrado y excluye el módulo y sus permisos. La migración 006 dejó de recrearlos y 013 reconoce la ausencia de la tabla retirada.
 
-Estado local: 017 aplicada, cero filas históricas y un detalle de informe conservados, 45 claves sin huérfanos, tres vistas mantenidas y cero pendientes. Se compararon con la restauración cifrada historias, versiones, anexos, cabeceras y detalle de informes por huellas, sin exponer contenido clínico. [Informe y modelo](../documentacion/RETIRO_SEGUIMIENTOS_2026-11-20.md).
+Estado local: 017 aplicada, cero filas históricas y un detalle de informe conservados, 45 claves sin huérfanos, tres vistas mantenidas y cero pendientes. Se compararon con la restauración cifrada historias, versiones, anexos, cabeceras y detalle de informes por huellas, sin exponer contenido clínico. El modelo entidad-relación se genera leyendo `psicologia_db.sql` con `herramientas/generar_modelo_er.php`.
 ## Esquema actual
 
 El archivo [psicologia_db.sql](psicologia_db.sql) contiene el esquema final que usa la aplicación:

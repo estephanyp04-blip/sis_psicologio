@@ -1,0 +1,419 @@
+@startuml MODELO_ENTIDAD_RELACION
+' Fuente: database/psicologia_db.sql. No se ejecuta SQL.
+title Modelo entidad-relación — Sistema de Psicología
+hide circle
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam shadowing false
+skinparam nodesep 45
+skinparam ranksep 70
+skinparam backgroundColor #FFFFFF
+skinparam class {
+    BackgroundColor #F8FAFC
+    BorderColor #64748B
+    HeaderBackgroundColor #DAE8FC
+}
+
+legend left
+  PK = clave primaria; FK = clave foránea; UK = única individual.
+  Todos los atributos PK de una entidad forman una sola clave primaria.
+  * = atributo obligatorio (NOT NULL).
+  1 = exactamente uno; 0..1 = opcional; 0..* = cero o muchos.
+  Línea continua = la FK integra la PK del hijo.
+  Línea discontinua = las demás relaciones.
+  La etiqueta de cada relación indica la FK del hijo.
+  UNIQUE(a, b) = unicidad conjunta, no individual.
+  Se incluyen todas las tablas; las vistas SQL son consultas derivadas.
+endlegend
+
+entity "auditoria" as auditoria {
+    {field} * cod_auditoria : bigint(20) unsigned NOT NULL AUTO_INCREMENT <<PK>>
+    {field} cod_usuario : int(10) unsigned DEFAULT NULL <<FK>>
+    {field} * modulo : varchar(60) NOT NULL
+    {field} * accion : varchar(40) NOT NULL
+    {field} registro_id : int(10) unsigned DEFAULT NULL
+    {field} detalle : text DEFAULT NULL
+    {field} ip : varchar(45) DEFAULT NULL
+    {field} * fecha : timestamp NOT NULL DEFAULT current_timestamp()
+}
+
+entity "categorias_derivacion" as categorias_derivacion {
+    {field} * cod_categoria : int(10) unsigned NOT NULL AUTO_INCREMENT <<PK>>
+    {field} * nombre : varchar(120) NOT NULL <<UK>>
+    {field} * estado : enum('Activo','Inactivo') NOT NULL DEFAULT 'Activo'
+}
+
+entity "citas" as citas {
+    {field} * cod_cita : int(10) unsigned NOT NULL AUTO_INCREMENT <<PK>>
+    {field} * cod_estudiante : int(10) unsigned NOT NULL <<FK>>
+    {field} * cod_psicologa : int(10) unsigned NOT NULL <<FK>>
+    {field} cod_derivacion : int(10) unsigned DEFAULT NULL <<FK>>
+    {field} * fecha : date NOT NULL
+    {field} * hora : time NOT NULL
+    {field} * estado : enum('Pendiente','Atendida','Reprogramada','Cancelada') NOT NULL DEFAULT 'Pendiente'
+    {field} motivo : varchar(500) DEFAULT NULL
+    {field} observaciones : text DEFAULT NULL
+    {field} * fecha_registro : timestamp NOT NULL DEFAULT current_timestamp()
+    {field} * fecha_actualizacion : timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+    {field} turno_reservado : tinyint(4) GENERATED ALWAYS AS (case when `estado` = 'Cancelada' then NULL else 1 end) STORED
+}
+note right of citas
+  UNIQUE (cod_psicologa, fecha, hora, turno_reservado)
+end note
+
+entity "cursos" as cursos {
+    {field} * cod_curso : int(10) unsigned NOT NULL AUTO_INCREMENT <<PK>>
+    {field} * nombre : varchar(50) NOT NULL
+    {field} * nivel : varchar(30) NOT NULL DEFAULT 'Secundaria'
+    {field} * orden : tinyint(3) unsigned NOT NULL
+    {field} * estado : enum('Activo','Inactivo') NOT NULL DEFAULT 'Activo'
+}
+note right of cursos
+  UNIQUE (nombre, nivel)
+  UNIQUE (nivel, orden)
+end note
+
+entity "derivacion_categorias" as derivacion_categorias {
+    {field} * cod_derivacion : int(10) unsigned NOT NULL <<PK, FK>>
+    {field} * cod_categoria : int(10) unsigned NOT NULL <<PK, FK>>
+}
+
+entity "derivacion_evidencias" as derivacion_evidencias {
+    {field} * cod_evidencia : int(10) unsigned NOT NULL AUTO_INCREMENT <<PK>>
+    {field} * cod_derivacion : int(10) unsigned NOT NULL <<FK>>
+    {field} * nombre_original : varchar(255) NOT NULL
+    {field} descripcion : text DEFAULT NULL
+    {field} * ruta : varchar(500) NOT NULL
+    {field} * tipo_mime : varchar(100) NOT NULL
+    {field} * fecha_registro : datetime NOT NULL DEFAULT current_timestamp()
+}
+
+entity "derivaciones" as derivaciones {
+    {field} cod_usuario_autor : int(10) unsigned DEFAULT NULL <<FK>>
+    {field} autor_nombres : varchar(80) DEFAULT NULL
+    {field} autor_apellidos : varchar(80) DEFAULT NULL
+    {field} * cod_derivacion : int(10) unsigned NOT NULL AUTO_INCREMENT <<PK>>
+    {field} * fecha : date NOT NULL
+    {field} * cod_estudiante : int(10) unsigned NOT NULL <<FK>>
+    {field} * cod_docente : int(10) unsigned NOT NULL <<FK>>
+    {field} cod_materia : int(10) unsigned DEFAULT NULL <<FK>>
+    {field} * motivo : text NOT NULL
+    {field} observaciones : text DEFAULT NULL
+    {field} * prioridad : enum('Alta','Media','Baja') NOT NULL DEFAULT 'Media'
+    {field} * estado : enum('Pendiente','En seguimiento','Atendido') NOT NULL DEFAULT 'Pendiente'
+    {field} * solicitar_cita : tinyint(1) NOT NULL DEFAULT 0
+    {field} cod_psicologa_solicitada : int(10) unsigned DEFAULT NULL <<FK>>
+    {field} * fecha_registro : timestamp NOT NULL DEFAULT current_timestamp()
+    {field} * fecha_actualizacion : timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+}
+
+entity "docente_materias" as docente_materias {
+    {field} * cod_docente : int(10) unsigned NOT NULL <<PK, FK>>
+    {field} * cod_materia : int(10) unsigned NOT NULL <<PK, FK>>
+}
+
+entity "docentes" as docentes {
+    {field} * cod_docente : int(10) unsigned NOT NULL AUTO_INCREMENT <<PK>>
+    {field} * cod_usuario : int(10) unsigned NOT NULL <<FK, UK>>
+    {field} * estado : enum('Activo','Inactivo') NOT NULL DEFAULT 'Activo'
+    {field} * fecha_registro : timestamp NOT NULL DEFAULT current_timestamp()
+}
+
+entity "esquema_migraciones_normalizadas" as esquema_migraciones_normalizadas {
+    {field} * version : varchar(80) NOT NULL <<PK>>
+    {field} * aplicada_en : datetime NOT NULL DEFAULT current_timestamp()
+}
+
+entity "estudiante_responsables" as estudiante_responsables {
+    {field} * cod_estudiante : int(10) unsigned NOT NULL <<PK, FK>>
+    {field} * cod_responsable : int(10) unsigned NOT NULL <<PK, FK>>
+    {field} * parentesco : enum('Padre','Madre','Tutor','Otro') NOT NULL <<PK>>
+    {field} * es_principal : tinyint(1) NOT NULL DEFAULT 0
+}
+
+entity "estudiantes" as estudiantes {
+    {field} * cod_estudiante : int(10) unsigned NOT NULL AUTO_INCREMENT <<PK>>
+    {field} * codigo : varchar(20) NOT NULL <<UK>>
+    {field} ci : varchar(20) DEFAULT NULL <<UK>>
+    {field} rude : varchar(30) DEFAULT NULL <<UK>>
+    {field} * nombres : varchar(80) NOT NULL
+    {field} * apellidos : varchar(80) NOT NULL
+    {field} fecha_nacimiento : date DEFAULT NULL
+    {field} lugar_nacimiento : varchar(100) DEFAULT NULL
+    {field} sexo : enum('M','F') DEFAULT NULL
+    {field} direccion : varchar(255) DEFAULT NULL
+    {field} telefono : varchar(25) DEFAULT NULL
+    {field} * estado : enum('Activo','Retirado') NOT NULL DEFAULT 'Activo'
+    {field} * fecha_registro : timestamp NOT NULL DEFAULT current_timestamp()
+    {field} * fecha_actualizacion : timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+}
+
+entity "grupos_opciones_historia" as grupos_opciones_historia {
+    {field} * cod_grupo : int(10) unsigned NOT NULL AUTO_INCREMENT <<PK>>
+    {field} * codigo : varchar(80) NOT NULL <<UK>>
+    {field} * nombre : varchar(120) NOT NULL
+}
+
+entity "historia_familiares" as historia_familiares {
+    {field} * cod_familiar : int(10) unsigned NOT NULL AUTO_INCREMENT <<PK>>
+    {field} * cod_historia : int(10) unsigned NOT NULL <<FK>>
+    {field} * nombre : varchar(150) NOT NULL
+    {field} edad : tinyint(3) unsigned DEFAULT NULL
+    {field} relacion : varchar(100) DEFAULT NULL
+    {field} profesion : varchar(150) DEFAULT NULL
+    {field} ocupacion : varchar(150) DEFAULT NULL
+    {field} observaciones : text DEFAULT NULL
+}
+
+entity "historia_opciones" as historia_opciones {
+    {field} * cod_historia : int(10) unsigned NOT NULL <<PK, FK>>
+    {field} * cod_opcion : int(10) unsigned NOT NULL <<PK, FK>>
+}
+
+entity "historial_academico" as historial_academico {
+    {field} * cod_historial_academico : int(10) unsigned NOT NULL AUTO_INCREMENT <<PK>>
+    {field} * cod_estudiante : int(10) unsigned NOT NULL <<FK>>
+    {field} * cod_seccion : int(10) unsigned NOT NULL <<FK>>
+    {field} * fecha_inicio : date NOT NULL
+    {field} fecha_fin : date DEFAULT NULL
+    {field} * estado : enum('Activo','Retirado','Finalizado') NOT NULL DEFAULT 'Activo'
+    {field} activo : tinyint(4) GENERATED ALWAYS AS (case when `estado` = 'Activo' then 1 else NULL end) STORED
+}
+note right of historial_academico
+  UNIQUE (cod_estudiante, activo)
+end note
+
+entity "historias_clinicas" as historias_clinicas {
+    {field} motivo_cierre : text DEFAULT NULL
+    {field} * cod_historia : int(10) unsigned NOT NULL AUTO_INCREMENT <<PK>>
+    {field} * cod_estudiante : int(10) unsigned NOT NULL <<FK>>
+    {field} * cod_psicologa : int(10) unsigned NOT NULL <<FK>>
+    {field} cod_derivacion_origen : int(10) unsigned DEFAULT NULL <<FK>>
+    {field} cod_cita_origen : int(10) unsigned DEFAULT NULL <<FK>>
+    {field} * fecha_apertura : date NOT NULL
+    {field} * motivo_consulta : text NOT NULL
+    {field} antecedentes : text DEFAULT NULL
+    {field} situacion_escolar : text DEFAULT NULL
+    {field} valoracion_familiar : text DEFAULT NULL
+    {field} evaluacion_inicial : text DEFAULT NULL
+    {field} impresion_diagnostica : text DEFAULT NULL
+    {field} plan_intervencion : text DEFAULT NULL
+    {field} observaciones : text DEFAULT NULL
+    {field} talla_cm : decimal(5,2) DEFAULT NULL
+    {field} peso_kg : decimal(5,2) DEFAULT NULL
+    {field} valoracion_fisica : varchar(255) DEFAULT NULL
+    {field} enfermedades_actuales : text DEFAULT NULL
+    {field} cursos_repetidos : varchar(150) DEFAULT NULL
+    {field} dificultad_escolar : text DEFAULT NULL
+    {field} materia_agrada : varchar(150) DEFAULT NULL
+    {field} materia_desagrada : varchar(150) DEFAULT NULL
+    {field} relacion_escolar : text DEFAULT NULL
+    {field} contexto_familiar : text DEFAULT NULL
+    {field} tutor_curso : varchar(150) DEFAULT NULL
+    {field} * estado : enum('Activa','En seguimiento','Cerrada') NOT NULL DEFAULT 'Activa'
+    {field} * fecha_registro : timestamp NOT NULL DEFAULT current_timestamp()
+    {field} * fecha_actualizacion : timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+}
+
+entity "informe_individual" as informe_individual {
+    {field} * cod_informe : int(10) unsigned NOT NULL <<PK, FK>>
+    {field} * cod_estudiante : int(10) unsigned NOT NULL <<FK>>
+    {field} cod_historia : int(10) unsigned DEFAULT NULL <<FK>>
+    {field} cod_derivacion : int(10) unsigned DEFAULT NULL <<FK>>
+    {field} cod_anexo_historico : int(10) unsigned DEFAULT NULL <<FK>>
+    {field} * numero_atenciones : int(10) unsigned NOT NULL DEFAULT 0
+    {field} referido_por : varchar(150) DEFAULT NULL
+    {field} tipo_atencion : text DEFAULT NULL
+    {field} motivo : text DEFAULT NULL
+    {field} diagnostico : text DEFAULT NULL
+    {field} aspecto_cognitivo : text DEFAULT NULL
+    {field} aspectos_afectivos : text DEFAULT NULL
+    {field} diagnostico_acuerdos : text DEFAULT NULL
+    {field} recibido_por : varchar(150) DEFAULT NULL
+}
+
+entity "informe_resumen" as informe_resumen {
+    {field} total_sesiones : int(10) unsigned DEFAULT NULL
+    {field} filtros_json : text DEFAULT NULL
+    {field} * cod_informe : int(10) unsigned NOT NULL <<PK, FK>>
+    {field} * total_estudiantes : int(10) unsigned NOT NULL DEFAULT 0
+    {field} * total_derivaciones : int(10) unsigned NOT NULL DEFAULT 0
+    {field} * derivaciones_pendientes : int(10) unsigned NOT NULL DEFAULT 0
+    {field} * derivaciones_atendidas : int(10) unsigned NOT NULL DEFAULT 0
+    {field} * total_citas : int(10) unsigned NOT NULL DEFAULT 0
+    {field} * citas_atendidas : int(10) unsigned NOT NULL DEFAULT 0
+    {field} * total_historias : int(10) unsigned NOT NULL DEFAULT 0
+}
+
+entity "informes" as informes {
+    {field} * cod_informe : int(10) unsigned NOT NULL AUTO_INCREMENT <<PK>>
+    {field} * numero_ficha : varchar(30) NOT NULL <<UK>>
+    {field} * cod_elaborado_por : int(10) unsigned NOT NULL <<FK>>
+    {field} * tipo : enum('Mensual','Trimestral','Anual','Individual','General') NOT NULL
+    {field} * titulo : varchar(180) NOT NULL
+    {field} fecha_inicio : date DEFAULT NULL
+    {field} fecha_fin : date DEFAULT NULL
+    {field} descripcion : text DEFAULT NULL
+    {field} conclusiones : text DEFAULT NULL
+    {field} recomendaciones : text DEFAULT NULL
+    {field} * estado : enum('Borrador','Finalizado') NOT NULL DEFAULT 'Borrador'
+    {field} * fecha_generacion : timestamp NOT NULL DEFAULT current_timestamp()
+    {field} * fecha_actualizacion : timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+}
+
+entity "informes_secuencia" as informes_secuencia {
+    {field} * cod_secuencia : tinyint(3) unsigned NOT NULL <<PK>>
+    {field} * ultimo : bigint(20) unsigned NOT NULL DEFAULT 0
+}
+
+entity "materias" as materias {
+    {field} * cod_materia : int(10) unsigned NOT NULL AUTO_INCREMENT <<PK>>
+    {field} * nombre : varchar(100) NOT NULL <<UK>>
+    {field} * estado : enum('Activo','Inactivo') NOT NULL DEFAULT 'Activo'
+}
+
+entity "modulos" as modulos {
+    {field} * cod_modulo : int(10) unsigned NOT NULL AUTO_INCREMENT <<PK>>
+    {field} * nombre : varchar(50) NOT NULL <<UK>>
+    {field} ruta : varchar(100) DEFAULT NULL
+    {field} icono : varchar(60) DEFAULT NULL
+    {field} * orden : tinyint(3) unsigned NOT NULL DEFAULT 0
+    {field} * estado : enum('Activo','Inactivo') NOT NULL DEFAULT 'Activo'
+}
+
+entity "opciones_historia" as opciones_historia {
+    {field} * cod_opcion : int(10) unsigned NOT NULL AUTO_INCREMENT <<PK>>
+    {field} * cod_grupo : int(10) unsigned NOT NULL <<FK>>
+    {field} * descripcion : varchar(255) NOT NULL
+    {field} * estado : enum('Activo','Inactivo') NOT NULL DEFAULT 'Activo'
+}
+note right of opciones_historia
+  UNIQUE (cod_grupo, descripcion)
+end note
+
+entity "paralelos" as paralelos {
+    {field} * cod_paralelo : int(10) unsigned NOT NULL AUTO_INCREMENT <<PK>>
+    {field} * nombre : varchar(10) NOT NULL <<UK>>
+    {field} * estado : enum('Activo','Inactivo') NOT NULL DEFAULT 'Activo'
+}
+
+entity "permisos" as permisos {
+    {field} * cod_permiso : int(10) unsigned NOT NULL AUTO_INCREMENT <<PK>>
+    {field} * cod_rol : int(10) unsigned NOT NULL <<FK>>
+    {field} * cod_modulo : int(10) unsigned NOT NULL <<FK>>
+    {field} * puede_ver : tinyint(1) NOT NULL DEFAULT 0
+    {field} * puede_crear : tinyint(1) NOT NULL DEFAULT 0
+    {field} * puede_editar : tinyint(1) NOT NULL DEFAULT 0
+    {field} * puede_eliminar : tinyint(1) NOT NULL DEFAULT 0
+    {field} * puede_cambiar_estado : tinyint(1) NOT NULL DEFAULT 0
+}
+note right of permisos
+  UNIQUE (cod_rol, cod_modulo)
+end note
+
+entity "responsables" as responsables {
+    {field} * cod_responsable : int(10) unsigned NOT NULL AUTO_INCREMENT <<PK>>
+    {field} * nombres : varchar(150) NOT NULL
+    {field} telefono : varchar(25) DEFAULT NULL
+    {field} correo : varchar(120) DEFAULT NULL
+}
+
+entity "roles" as roles {
+    {field} * cod_rol : int(10) unsigned NOT NULL AUTO_INCREMENT <<PK>>
+    {field} * nombre : varchar(40) NOT NULL <<UK>>
+    {field} descripcion : varchar(255) DEFAULT NULL
+    {field} * estado : enum('Activo','Inactivo') NOT NULL DEFAULT 'Activo'
+    {field} * fecha_registro : timestamp NOT NULL DEFAULT current_timestamp()
+}
+
+entity "secciones" as secciones {
+    {field} * cod_seccion : int(10) unsigned NOT NULL AUTO_INCREMENT <<PK>>
+    {field} * cod_curso : int(10) unsigned NOT NULL <<FK>>
+    {field} * cod_paralelo : int(10) unsigned NOT NULL <<FK>>
+    {field} * turno : enum('Mañana','Tarde') NOT NULL
+    {field} * gestion : year(4) NOT NULL
+    {field} * estado : enum('Activo','Inactivo') NOT NULL DEFAULT 'Activo'
+}
+note right of secciones
+  UNIQUE (cod_curso, cod_paralelo, turno, gestion)
+end note
+
+entity "historia_anexos" as historia_anexos {
+    {field} cod_derivacion : int(10) unsigned DEFAULT NULL <<FK>>
+    {field} cod_proxima_cita : int(10) unsigned DEFAULT NULL <<FK>>
+    {field} * cod_anexo : int(10) unsigned NOT NULL AUTO_INCREMENT <<PK>>
+    {field} * cod_historia : int(10) unsigned NOT NULL <<FK>>
+    {field} * cod_psicologa : int(10) unsigned NOT NULL <<FK>>
+    {field} cod_cita : int(10) unsigned DEFAULT NULL <<FK>>
+    {field} * fecha : date NOT NULL
+    {field} * descripcion : text NOT NULL
+    {field} tecnicas_aplicadas : text DEFAULT NULL
+    {field} acuerdos : text DEFAULT NULL
+    {field} recomendaciones : text DEFAULT NULL
+    {field} proxima_sesion : date DEFAULT NULL
+    {field} * fecha_registro : timestamp NOT NULL DEFAULT current_timestamp()
+}
+
+entity "usuarios" as usuarios {
+    {field} * cod_usuario : int(10) unsigned NOT NULL AUTO_INCREMENT <<PK>>
+    {field} * nombres : varchar(80) NOT NULL DEFAULT ''
+    {field} * apellidos : varchar(80) NOT NULL DEFAULT ''
+    {field} ci : varchar(20) DEFAULT NULL <<UK>>
+    {field} correo : varchar(120) DEFAULT NULL <<UK>>
+    {field} telefono : varchar(25) DEFAULT NULL
+    {field} * usuario : varchar(40) NOT NULL <<UK>>
+    {field} * password : varchar(255) NOT NULL
+    {field} * cod_rol : int(10) unsigned NOT NULL <<FK>>
+    {field} * estado : enum('Activo','Inactivo') NOT NULL DEFAULT 'Activo'
+    {field} ultimo_acceso : datetime DEFAULT NULL
+    {field} * fecha_registro : timestamp NOT NULL DEFAULT current_timestamp()
+    {field} * fecha_actualizacion : timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+}
+
+' Relaciones según las claves foráneas declaradas en el SQL.
+usuarios |o..o{ auditoria : cod_usuario
+derivaciones |o..o{ citas : cod_derivacion
+estudiantes ||..o{ citas : cod_estudiante
+usuarios ||..o{ citas : cod_psicologa
+categorias_derivacion ||--o{ derivacion_categorias : cod_categoria
+derivaciones ||--o{ derivacion_categorias : cod_derivacion
+derivaciones ||..o{ derivacion_evidencias : cod_derivacion
+usuarios |o..o{ derivaciones : cod_usuario_autor
+docentes ||..o{ derivaciones : cod_docente
+estudiantes ||..o{ derivaciones : cod_estudiante
+materias |o..o{ derivaciones : cod_materia
+usuarios |o..o{ derivaciones : cod_psicologa_solicitada
+docentes ||--o{ docente_materias : cod_docente
+materias ||--o{ docente_materias : cod_materia
+usuarios ||..o| docentes : cod_usuario
+estudiantes ||--o{ estudiante_responsables : cod_estudiante
+responsables ||--o{ estudiante_responsables : cod_responsable
+historias_clinicas ||..o{ historia_familiares : cod_historia
+historias_clinicas ||--o{ historia_opciones : cod_historia
+opciones_historia ||--o{ historia_opciones : cod_opcion
+estudiantes ||..o{ historial_academico : cod_estudiante
+secciones ||..o{ historial_academico : cod_seccion
+citas |o..o{ historias_clinicas : cod_cita_origen
+derivaciones |o..o{ historias_clinicas : cod_derivacion_origen
+estudiantes ||..o{ historias_clinicas : cod_estudiante
+usuarios ||..o{ historias_clinicas : cod_psicologa
+derivaciones |o..o{ informe_individual : cod_derivacion
+estudiantes ||..o{ informe_individual : cod_estudiante
+historias_clinicas |o..o{ informe_individual : cod_historia
+informes ||--o| informe_individual : cod_informe
+historia_anexos |o..o{ informe_individual : cod_anexo_historico
+informes ||--o| informe_resumen : cod_informe
+usuarios ||..o{ informes : cod_elaborado_por
+grupos_opciones_historia ||..o{ opciones_historia : cod_grupo
+modulos ||..o{ permisos : cod_modulo
+roles ||..o{ permisos : cod_rol
+cursos ||..o{ secciones : cod_curso
+paralelos ||..o{ secciones : cod_paralelo
+derivaciones |o..o{ historia_anexos : cod_derivacion
+citas |o..o{ historia_anexos : cod_proxima_cita
+citas |o..o{ historia_anexos : cod_cita
+historias_clinicas ||..o{ historia_anexos : cod_historia
+usuarios ||..o{ historia_anexos : cod_psicologa
+roles ||..o{ usuarios : cod_rol
+
+@enduml

@@ -6,4 +6,4 @@ Options -Indexes
 </FilesMatch>
 
 RewriteEngine On
-RewriteRule ^(?:\.git|\.vscode|database|tests|herramientas|seguridad|config|includes)(?:/|$) - [F,L,NC]
+RewriteRule ^(?:\.git|\.vscode|database|tests|herramientas|seguridad|config|includes|documentacion)(?:/|$) - [F,L,NC]

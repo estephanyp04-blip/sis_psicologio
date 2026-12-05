@@ -2,7 +2,7 @@
 
 Aplicación PHP para gestionar estudiantes, docentes, derivaciones, citas, historias clínicas, estadísticas e informes de la U.E. Cañada Pailita «B».
 
-Actualización del 20/11/2026: el seguimiento psicológico se realiza en **Estadísticas y análisis → Seguimiento psicológico individual**, consultando y comparando historias y versiones conservadas. Se eliminó el módulo independiente y sus permisos. [Informe de implementación, requerimientos, casos de uso, modelo y pruebas](documentacion/RETIRO_SEGUIMIENTOS_2026-11-20.md).
+Actualización del 20/11/2026: el seguimiento psicológico se realiza en **Estadísticas y análisis → Seguimiento psicológico individual**, consultando y comparando historias y versiones conservadas. Se eliminó el módulo independiente y sus permisos. El modelo actual puede regenerarse desde el SQL con la herramienta documentada abajo; la cobertura se resume en [tests/README.md](tests/README.md).
 
 Revisión del 14/11/2026: [correcciones, matriz y pruebas](seguridad/08_REVISION_TECNICA_2026-11-14.md), [configuración/migración 016 y recuperación](seguridad/09_OPERACION_RECUPERACION.md), [roles y privacidad](seguridad/10_PRIVACIDAD_ACCESOS.md). El contenido clínico queda restringido al rol Psicóloga y sus permisos; Administrador y Director ya no reciben acceso clínico general. Consultar la nueva matriz antes de reutilizar políticas o resultados anteriores.
 
@@ -14,7 +14,7 @@ El calendario está integrado en **Panel principal → Agenda y calendario**. Pe
 
 ## Requisitos
 
-- PHP 8.2 con `mysqli`, `mysqlnd` y `mbstring`; las pruebas de formularios también usan `dom`.
+- PHP 8.2 con `mysqli`, `mysqlnd`, `mbstring` y soporte Argon2id; las pruebas de formularios también usan `dom`.
 - MariaDB; el entorno local utiliza XAMPP y MariaDB 10.4.
 - Apache para abrir la aplicación. Las pruebas HTTP arrancan su propio servidor PHP local.
 
@@ -71,6 +71,8 @@ La zona horaria es `America/La_Paz`. La aplicación no carga archivos `.env` aut
 
 Los archivos específicos viven dentro de su módulo: `datos.php` reúne la validación y persistencia de estudiantes, citas, historias clínicas, derivaciones e informes; `estudiantes/csv.php` procesa la importación. Los formularios compartidos de alta y edición están en `citas/formulario.php` e `historias_clinicas/formulario.php`. Estos archivos internos rechazan el acceso directo por HTTP; las páginas del módulo los incluyen cuando corresponde.
 
+Para generar el modelo entidad-relación desde `database/psicologia_db.sql`, ejecutar `C:\xampp\php\php.exe herramientas\generar_modelo_er.php` desde la raíz. Crea versiones editables para draw.io, Mermaid y PlantUML dentro de `documentacion/`; no se conecta a la base ni ejecuta SQL. Apache bloquea esa carpeta por HTTP; accede a los diagramas desde el equipo del proyecto.
+
 Las rutas se declaran en [config/permisos.php](config/permisos.php), y los permisos efectivos se consultan en las tablas `modulos` y `permisos`. El administrador puede crear roles y marcar para cada módulo si el rol puede ver, crear, editar, cambiar estados o eliminar. En Dashboard, Estadísticas y Estudiantes, Docente y Director permanecen bloqueados aunque la tabla de permisos les conceda acceso; los demás roles siguen la configuración de la base. Cambiar estados es un permiso separado de editar; solo se ofrece en Usuarios, Docentes, Estudiantes, Derivaciones y Citas. El menú también se ajusta a esos permisos; las rutas comprueban el permiso en el servidor y las escrituras requieren token CSRF.
 
 Además, [la política de confidencialidad](includes/politica_acceso.php) limita Dashboard, Estadísticas, Citas, Historias e Informes al rol Psicóloga. Derivaciones admite Psicóloga según permisos y Docente solo en sus registros; no admite Administrador, Director ni roles personalizados. Las casillas del editor no pueden superar estos límites. El acceso profesional por caso y las entregas de informes requieren decisiones institucionales adicionales. La impresión del navegador no equivale a una exportación autorizada y auditada.
@@ -87,7 +89,15 @@ Solo el rol Administrador puede gestionar roles y permisos, y ese rol está prot
 
 Al registrar un docente, seleccionar una cuenta activa con rol Docente completa nombres, apellidos, correo y teléfono disponible. Los campos se pueden corregir antes de guardar; comparten la persona de la cuenta. Las casillas permiten asignar varias materias y recuperarlas al editar. El catálogo incluye Física, Química, Tecnología y Religión; para una base existente se agregan con la migración normalizada de materias.
 
-Las contraseñas se guardan como hash y no se pueden recuperar para mostrarlas. El administrador puede reemplazarlas desde la edición del usuario. Las nuevas contraseñas requieren al menos 8 caracteres y se aceptan hasta 72 bytes; las cuentas existentes conservan su clave hasta que se cambie.
+### Protección de contraseñas
+
+Las contraseñas **no se cifran para luego descifrarlas**: se almacenan como hashes irreversibles con **Argon2id** mediante `password_hash()`. Se fijan los parámetros `memory_cost=19456` KiB (19 MiB), `time_cost=2` y `threads=1`; PHP genera un salt aleatorio distinto por hash y guarda en el propio resultado la información necesaria para verificarlo. El inicio de sesión usa `password_verify()`, nunca compara contraseñas en texto claro.
+
+El código central de esta política está en `includes/claves.php`. PHP debe estar compilado con soporte Argon2id; si no, la gestión de claves falla explícitamente en lugar de guardar hashes con otro algoritmo. El XAMPP local comprobado usa PHP 8.2.12 y sí dispone de Argon2id. Los hashes creados anteriormente con `PASSWORD_DEFAULT` siguen siendo verificables; después de un inicio de sesión correcto, se reemplazan automáticamente por Argon2id. No se puede recuperar ni mostrar la clave olvidada: un administrador debe establecer una nueva.
+
+Las claves nuevas requieren al menos 8 caracteres y se limitan a 72 bytes para mantener compatibilidad con hashes bcrypt antiguos mientras las cuentas se actualizan. La sal no es una clave secreta y no requiere guardarse aparte. La contraseña se transmite protegida por HTTPS cuando el sistema está desplegado en producción; HTTPS protege el tránsito, Argon2id protege el almacenamiento del hash, y son controles diferentes.
+
+Este apartado se refiere **solo a contraseñas**. Las copias de respaldo usan cifrado autenticado `libsodium secretstream XChaCha20-Poly1305`, con su clave custodiada aparte. Los campos de la base de datos operativa no están cifrados individualmente por la aplicación; el cifrado de disco/volumen y la gestión de claves del servidor deben definirse y verificarse en el entorno de despliegue. No presentar el hash de contraseña como cifrado de historias clínicas.
 
 ## Panel principal
 

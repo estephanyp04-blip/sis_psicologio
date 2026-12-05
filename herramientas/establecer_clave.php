@@ -13,7 +13,7 @@ try {
     echo "Repítela: ";
     $confirmacion = rtrim(fgets(STDIN), "\r\n");
     if (!login_clave_valida($clave) || !hash_equals($clave, $confirmacion)) exit("Las contraseñas no coinciden o no cumplen la longitud. No se cambió nada.\n");
-    $hash = password_hash($clave, PASSWORD_DEFAULT);
+    $hash = login_clave_hash($clave);
     $s = login_bd()->prepare('UPDATE usuarios SET password=? WHERE cod_usuario=?');
     $s->bind_param('si', $hash, $u['cod_usuario']);
     $s->execute();

@@ -1,0 +1,396 @@
+erDiagram
+    %% Fuente: database/psicologia_db.sql; solo tablas y claves declaradas.
+    %% PK: primaria; FK: foránea; UK: única individual.
+    %% Las claves compuestas se documentan junto a cada entidad.
+
+    auditoria {
+        bigint cod_auditoria PK "bigint(20) unsigned NOT NULL AUTO_INCREMENT"
+        int cod_usuario FK "int(10) unsigned DEFAULT NULL"
+        varchar modulo "varchar(60) NOT NULL"
+        varchar accion "varchar(40) NOT NULL"
+        int registro_id "int(10) unsigned DEFAULT NULL"
+        text detalle "text DEFAULT NULL"
+        varchar ip "varchar(45) DEFAULT NULL"
+        timestamp fecha "timestamp NOT NULL DEFAULT current_timestamp()"
+    }
+
+    categorias_derivacion {
+        int cod_categoria PK "int(10) unsigned NOT NULL AUTO_INCREMENT"
+        varchar nombre UK "varchar(120) NOT NULL"
+        enum estado "enum('Activo','Inactivo') NOT NULL DEFAULT 'Activo'"
+    }
+    %% uk_categorias_derivacion_nombre: UNIQUE (nombre)
+
+    citas {
+        int cod_cita PK "int(10) unsigned NOT NULL AUTO_INCREMENT"
+        int cod_estudiante FK "int(10) unsigned NOT NULL"
+        int cod_psicologa FK "int(10) unsigned NOT NULL"
+        int cod_derivacion FK "int(10) unsigned DEFAULT NULL"
+        date fecha "date NOT NULL"
+        time hora "time NOT NULL"
+        enum estado "enum('Pendiente','Atendida','Reprogramada','Cancelada') NOT NULL DEFAULT 'Pendiente'"
+        varchar motivo "varchar(500) DEFAULT NULL"
+        text observaciones "text DEFAULT NULL"
+        timestamp fecha_registro "timestamp NOT NULL DEFAULT current_timestamp()"
+        timestamp fecha_actualizacion "timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()"
+        tinyint turno_reservado "tinyint(4) GENERATED ALWAYS AS (case when `estado` = 'Cancelada' then NULL else 1 end) STORED"
+    }
+    %% uk_citas_psicologa_horario: UNIQUE (cod_psicologa, fecha, hora, turno_reservado)
+
+    cursos {
+        int cod_curso PK "int(10) unsigned NOT NULL AUTO_INCREMENT"
+        varchar nombre "varchar(50) NOT NULL"
+        varchar nivel "varchar(30) NOT NULL DEFAULT 'Secundaria'"
+        tinyint orden "tinyint(3) unsigned NOT NULL"
+        enum estado "enum('Activo','Inactivo') NOT NULL DEFAULT 'Activo'"
+    }
+    %% uk_cursos_nombre_nivel: UNIQUE (nombre, nivel)
+    %% uk_cursos_nivel_orden: UNIQUE (nivel, orden)
+
+    derivacion_categorias {
+        int cod_derivacion PK, FK "int(10) unsigned NOT NULL"
+        int cod_categoria PK, FK "int(10) unsigned NOT NULL"
+    }
+
+    derivacion_evidencias {
+        int cod_evidencia PK "int(10) unsigned NOT NULL AUTO_INCREMENT"
+        int cod_derivacion FK "int(10) unsigned NOT NULL"
+        varchar nombre_original "varchar(255) NOT NULL"
+        text descripcion "text DEFAULT NULL"
+        varchar ruta "varchar(500) NOT NULL"
+        varchar tipo_mime "varchar(100) NOT NULL"
+        datetime fecha_registro "datetime NOT NULL DEFAULT current_timestamp()"
+    }
+
+    derivaciones {
+        int cod_usuario_autor FK "int(10) unsigned DEFAULT NULL"
+        varchar autor_nombres "varchar(80) DEFAULT NULL"
+        varchar autor_apellidos "varchar(80) DEFAULT NULL"
+        int cod_derivacion PK "int(10) unsigned NOT NULL AUTO_INCREMENT"
+        date fecha "date NOT NULL"
+        int cod_estudiante FK "int(10) unsigned NOT NULL"
+        int cod_docente FK "int(10) unsigned NOT NULL"
+        int cod_materia FK "int(10) unsigned DEFAULT NULL"
+        text motivo "text NOT NULL"
+        text observaciones "text DEFAULT NULL"
+        enum prioridad "enum('Alta','Media','Baja') NOT NULL DEFAULT 'Media'"
+        enum estado "enum('Pendiente','En seguimiento','Atendido') NOT NULL DEFAULT 'Pendiente'"
+        tinyint solicitar_cita "tinyint(1) NOT NULL DEFAULT 0"
+        int cod_psicologa_solicitada FK "int(10) unsigned DEFAULT NULL"
+        timestamp fecha_registro "timestamp NOT NULL DEFAULT current_timestamp()"
+        timestamp fecha_actualizacion "timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()"
+    }
+
+    docente_materias {
+        int cod_docente PK, FK "int(10) unsigned NOT NULL"
+        int cod_materia PK, FK "int(10) unsigned NOT NULL"
+    }
+
+    docentes {
+        int cod_docente PK "int(10) unsigned NOT NULL AUTO_INCREMENT"
+        int cod_usuario FK, UK "int(10) unsigned NOT NULL"
+        enum estado "enum('Activo','Inactivo') NOT NULL DEFAULT 'Activo'"
+        timestamp fecha_registro "timestamp NOT NULL DEFAULT current_timestamp()"
+    }
+    %% uk_docentes_usuario: UNIQUE (cod_usuario)
+
+    esquema_migraciones_normalizadas {
+        varchar version PK "varchar(80) NOT NULL"
+        datetime aplicada_en "datetime NOT NULL DEFAULT current_timestamp()"
+    }
+
+    estudiante_responsables {
+        int cod_estudiante PK, FK "int(10) unsigned NOT NULL"
+        int cod_responsable PK, FK "int(10) unsigned NOT NULL"
+        enum parentesco PK "enum('Padre','Madre','Tutor','Otro') NOT NULL"
+        tinyint es_principal "tinyint(1) NOT NULL DEFAULT 0"
+    }
+
+    estudiantes {
+        int cod_estudiante PK "int(10) unsigned NOT NULL AUTO_INCREMENT"
+        varchar codigo UK "varchar(20) NOT NULL"
+        varchar ci UK "varchar(20) DEFAULT NULL"
+        varchar rude UK "varchar(30) DEFAULT NULL"
+        varchar nombres "varchar(80) NOT NULL"
+        varchar apellidos "varchar(80) NOT NULL"
+        date fecha_nacimiento "date DEFAULT NULL"
+        varchar lugar_nacimiento "varchar(100) DEFAULT NULL"
+        enum sexo "enum('M','F') DEFAULT NULL"
+        varchar direccion "varchar(255) DEFAULT NULL"
+        varchar telefono "varchar(25) DEFAULT NULL"
+        enum estado "enum('Activo','Retirado') NOT NULL DEFAULT 'Activo'"
+        timestamp fecha_registro "timestamp NOT NULL DEFAULT current_timestamp()"
+        timestamp fecha_actualizacion "timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()"
+    }
+    %% uk_estudiantes_codigo: UNIQUE (codigo)
+    %% uk_estudiantes_ci: UNIQUE (ci)
+    %% uk_estudiantes_rude: UNIQUE (rude)
+
+    grupos_opciones_historia {
+        int cod_grupo PK "int(10) unsigned NOT NULL AUTO_INCREMENT"
+        varchar codigo UK "varchar(80) NOT NULL"
+        varchar nombre "varchar(120) NOT NULL"
+    }
+    %% uk_grupos_opciones_codigo: UNIQUE (codigo)
+
+    historia_familiares {
+        int cod_familiar PK "int(10) unsigned NOT NULL AUTO_INCREMENT"
+        int cod_historia FK "int(10) unsigned NOT NULL"
+        varchar nombre "varchar(150) NOT NULL"
+        tinyint edad "tinyint(3) unsigned DEFAULT NULL"
+        varchar relacion "varchar(100) DEFAULT NULL"
+        varchar profesion "varchar(150) DEFAULT NULL"
+        varchar ocupacion "varchar(150) DEFAULT NULL"
+        text observaciones "text DEFAULT NULL"
+    }
+
+    historia_opciones {
+        int cod_historia PK, FK "int(10) unsigned NOT NULL"
+        int cod_opcion PK, FK "int(10) unsigned NOT NULL"
+    }
+
+    historial_academico {
+        int cod_historial_academico PK "int(10) unsigned NOT NULL AUTO_INCREMENT"
+        int cod_estudiante FK "int(10) unsigned NOT NULL"
+        int cod_seccion FK "int(10) unsigned NOT NULL"
+        date fecha_inicio "date NOT NULL"
+        date fecha_fin "date DEFAULT NULL"
+        enum estado "enum('Activo','Retirado','Finalizado') NOT NULL DEFAULT 'Activo'"
+        tinyint activo "tinyint(4) GENERATED ALWAYS AS (case when `estado` = 'Activo' then 1 else NULL end) STORED"
+    }
+    %% uk_historial_estudiante_activo: UNIQUE (cod_estudiante, activo)
+
+    historias_clinicas {
+        text motivo_cierre "text DEFAULT NULL"
+        int cod_historia PK "int(10) unsigned NOT NULL AUTO_INCREMENT"
+        int cod_estudiante FK "int(10) unsigned NOT NULL"
+        int cod_psicologa FK "int(10) unsigned NOT NULL"
+        int cod_derivacion_origen FK "int(10) unsigned DEFAULT NULL"
+        int cod_cita_origen FK "int(10) unsigned DEFAULT NULL"
+        date fecha_apertura "date NOT NULL"
+        text motivo_consulta "text NOT NULL"
+        text antecedentes "text DEFAULT NULL"
+        text situacion_escolar "text DEFAULT NULL"
+        text valoracion_familiar "text DEFAULT NULL"
+        text evaluacion_inicial "text DEFAULT NULL"
+        text impresion_diagnostica "text DEFAULT NULL"
+        text plan_intervencion "text DEFAULT NULL"
+        text observaciones "text DEFAULT NULL"
+        decimal talla_cm "decimal(5,2) DEFAULT NULL"
+        decimal peso_kg "decimal(5,2) DEFAULT NULL"
+        varchar valoracion_fisica "varchar(255) DEFAULT NULL"
+        text enfermedades_actuales "text DEFAULT NULL"
+        varchar cursos_repetidos "varchar(150) DEFAULT NULL"
+        text dificultad_escolar "text DEFAULT NULL"
+        varchar materia_agrada "varchar(150) DEFAULT NULL"
+        varchar materia_desagrada "varchar(150) DEFAULT NULL"
+        text relacion_escolar "text DEFAULT NULL"
+        text contexto_familiar "text DEFAULT NULL"
+        varchar tutor_curso "varchar(150) DEFAULT NULL"
+        enum estado "enum('Activa','En seguimiento','Cerrada') NOT NULL DEFAULT 'Activa'"
+        timestamp fecha_registro "timestamp NOT NULL DEFAULT current_timestamp()"
+        timestamp fecha_actualizacion "timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()"
+    }
+
+    informe_individual {
+        int cod_informe PK, FK "int(10) unsigned NOT NULL"
+        int cod_estudiante FK "int(10) unsigned NOT NULL"
+        int cod_historia FK "int(10) unsigned DEFAULT NULL"
+        int cod_derivacion FK "int(10) unsigned DEFAULT NULL"
+        int cod_anexo_historico FK "int(10) unsigned DEFAULT NULL"
+        int numero_atenciones "int(10) unsigned NOT NULL DEFAULT 0"
+        varchar referido_por "varchar(150) DEFAULT NULL"
+        text tipo_atencion "text DEFAULT NULL"
+        text motivo "text DEFAULT NULL"
+        text diagnostico "text DEFAULT NULL"
+        text aspecto_cognitivo "text DEFAULT NULL"
+        text aspectos_afectivos "text DEFAULT NULL"
+        text diagnostico_acuerdos "text DEFAULT NULL"
+        varchar recibido_por "varchar(150) DEFAULT NULL"
+    }
+
+    informe_resumen {
+        int total_sesiones "int(10) unsigned DEFAULT NULL"
+        text filtros_json "text DEFAULT NULL"
+        int cod_informe PK, FK "int(10) unsigned NOT NULL"
+        int total_estudiantes "int(10) unsigned NOT NULL DEFAULT 0"
+        int total_derivaciones "int(10) unsigned NOT NULL DEFAULT 0"
+        int derivaciones_pendientes "int(10) unsigned NOT NULL DEFAULT 0"
+        int derivaciones_atendidas "int(10) unsigned NOT NULL DEFAULT 0"
+        int total_citas "int(10) unsigned NOT NULL DEFAULT 0"
+        int citas_atendidas "int(10) unsigned NOT NULL DEFAULT 0"
+        int total_historias "int(10) unsigned NOT NULL DEFAULT 0"
+    }
+
+    informes {
+        int cod_informe PK "int(10) unsigned NOT NULL AUTO_INCREMENT"
+        varchar numero_ficha UK "varchar(30) NOT NULL"
+        int cod_elaborado_por FK "int(10) unsigned NOT NULL"
+        enum tipo "enum('Mensual','Trimestral','Anual','Individual','General') NOT NULL"
+        varchar titulo "varchar(180) NOT NULL"
+        date fecha_inicio "date DEFAULT NULL"
+        date fecha_fin "date DEFAULT NULL"
+        text descripcion "text DEFAULT NULL"
+        text conclusiones "text DEFAULT NULL"
+        text recomendaciones "text DEFAULT NULL"
+        enum estado "enum('Borrador','Finalizado') NOT NULL DEFAULT 'Borrador'"
+        timestamp fecha_generacion "timestamp NOT NULL DEFAULT current_timestamp()"
+        timestamp fecha_actualizacion "timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()"
+    }
+    %% uk_informes_numero_ficha: UNIQUE (numero_ficha)
+
+    informes_secuencia {
+        tinyint cod_secuencia PK "tinyint(3) unsigned NOT NULL"
+        bigint ultimo "bigint(20) unsigned NOT NULL DEFAULT 0"
+    }
+
+    materias {
+        int cod_materia PK "int(10) unsigned NOT NULL AUTO_INCREMENT"
+        varchar nombre UK "varchar(100) NOT NULL"
+        enum estado "enum('Activo','Inactivo') NOT NULL DEFAULT 'Activo'"
+    }
+    %% uk_materias_nombre: UNIQUE (nombre)
+
+    modulos {
+        int cod_modulo PK "int(10) unsigned NOT NULL AUTO_INCREMENT"
+        varchar nombre UK "varchar(50) NOT NULL"
+        varchar ruta "varchar(100) DEFAULT NULL"
+        varchar icono "varchar(60) DEFAULT NULL"
+        tinyint orden "tinyint(3) unsigned NOT NULL DEFAULT 0"
+        enum estado "enum('Activo','Inactivo') NOT NULL DEFAULT 'Activo'"
+    }
+    %% uk_modulos_nombre: UNIQUE (nombre)
+
+    opciones_historia {
+        int cod_opcion PK "int(10) unsigned NOT NULL AUTO_INCREMENT"
+        int cod_grupo FK "int(10) unsigned NOT NULL"
+        varchar descripcion "varchar(255) NOT NULL"
+        enum estado "enum('Activo','Inactivo') NOT NULL DEFAULT 'Activo'"
+    }
+    %% uk_opcion_grupo_descripcion: UNIQUE (cod_grupo, descripcion)
+
+    paralelos {
+        int cod_paralelo PK "int(10) unsigned NOT NULL AUTO_INCREMENT"
+        varchar nombre UK "varchar(10) NOT NULL"
+        enum estado "enum('Activo','Inactivo') NOT NULL DEFAULT 'Activo'"
+    }
+    %% uk_paralelos_nombre: UNIQUE (nombre)
+
+    permisos {
+        int cod_permiso PK "int(10) unsigned NOT NULL AUTO_INCREMENT"
+        int cod_rol FK "int(10) unsigned NOT NULL"
+        int cod_modulo FK "int(10) unsigned NOT NULL"
+        tinyint puede_ver "tinyint(1) NOT NULL DEFAULT 0"
+        tinyint puede_crear "tinyint(1) NOT NULL DEFAULT 0"
+        tinyint puede_editar "tinyint(1) NOT NULL DEFAULT 0"
+        tinyint puede_eliminar "tinyint(1) NOT NULL DEFAULT 0"
+        tinyint puede_cambiar_estado "tinyint(1) NOT NULL DEFAULT 0"
+    }
+    %% uk_permiso_rol_modulo: UNIQUE (cod_rol, cod_modulo)
+
+    responsables {
+        int cod_responsable PK "int(10) unsigned NOT NULL AUTO_INCREMENT"
+        varchar nombres "varchar(150) NOT NULL"
+        varchar telefono "varchar(25) DEFAULT NULL"
+        varchar correo "varchar(120) DEFAULT NULL"
+    }
+
+    roles {
+        int cod_rol PK "int(10) unsigned NOT NULL AUTO_INCREMENT"
+        varchar nombre UK "varchar(40) NOT NULL"
+        varchar descripcion "varchar(255) DEFAULT NULL"
+        enum estado "enum('Activo','Inactivo') NOT NULL DEFAULT 'Activo'"
+        timestamp fecha_registro "timestamp NOT NULL DEFAULT current_timestamp()"
+    }
+    %% uk_roles_nombre: UNIQUE (nombre)
+
+    secciones {
+        int cod_seccion PK "int(10) unsigned NOT NULL AUTO_INCREMENT"
+        int cod_curso FK "int(10) unsigned NOT NULL"
+        int cod_paralelo FK "int(10) unsigned NOT NULL"
+        enum turno "enum('Mañana','Tarde') NOT NULL"
+        year gestion "year(4) NOT NULL"
+        enum estado "enum('Activo','Inactivo') NOT NULL DEFAULT 'Activo'"
+    }
+    %% uk_seccion: UNIQUE (cod_curso, cod_paralelo, turno, gestion)
+
+    historia_anexos {
+        int cod_derivacion FK "int(10) unsigned DEFAULT NULL"
+        int cod_proxima_cita FK "int(10) unsigned DEFAULT NULL"
+        int cod_anexo PK "int(10) unsigned NOT NULL AUTO_INCREMENT"
+        int cod_historia FK "int(10) unsigned NOT NULL"
+        int cod_psicologa FK "int(10) unsigned NOT NULL"
+        int cod_cita FK "int(10) unsigned DEFAULT NULL"
+        date fecha "date NOT NULL"
+        text descripcion "text NOT NULL"
+        text tecnicas_aplicadas "text DEFAULT NULL"
+        text acuerdos "text DEFAULT NULL"
+        text recomendaciones "text DEFAULT NULL"
+        date proxima_sesion "date DEFAULT NULL"
+        timestamp fecha_registro "timestamp NOT NULL DEFAULT current_timestamp()"
+    }
+
+    usuarios {
+        int cod_usuario PK "int(10) unsigned NOT NULL AUTO_INCREMENT"
+        varchar nombres "varchar(80) NOT NULL DEFAULT ''"
+        varchar apellidos "varchar(80) NOT NULL DEFAULT ''"
+        varchar ci UK "varchar(20) DEFAULT NULL"
+        varchar correo UK "varchar(120) DEFAULT NULL"
+        varchar telefono "varchar(25) DEFAULT NULL"
+        varchar usuario UK "varchar(40) NOT NULL"
+        varchar password "varchar(255) NOT NULL"
+        int cod_rol FK "int(10) unsigned NOT NULL"
+        enum estado "enum('Activo','Inactivo') NOT NULL DEFAULT 'Activo'"
+        datetime ultimo_acceso "datetime DEFAULT NULL"
+        timestamp fecha_registro "timestamp NOT NULL DEFAULT current_timestamp()"
+        timestamp fecha_actualizacion "timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()"
+    }
+    %% uk_usuarios_usuario: UNIQUE (usuario)
+    %% uk_usuarios_ci: UNIQUE (ci)
+    %% uk_usuarios_correo: UNIQUE (correo)
+
+    %% La etiqueta indica la FK del hijo; opcionalidad inferida de NULL.
+    usuarios |o..o{ auditoria : "cod_usuario"
+    derivaciones |o..o{ citas : "cod_derivacion"
+    estudiantes ||..o{ citas : "cod_estudiante"
+    usuarios ||..o{ citas : "cod_psicologa"
+    categorias_derivacion ||--o{ derivacion_categorias : "cod_categoria"
+    derivaciones ||--o{ derivacion_categorias : "cod_derivacion"
+    derivaciones ||..o{ derivacion_evidencias : "cod_derivacion"
+    usuarios |o..o{ derivaciones : "cod_usuario_autor"
+    docentes ||..o{ derivaciones : "cod_docente"
+    estudiantes ||..o{ derivaciones : "cod_estudiante"
+    materias |o..o{ derivaciones : "cod_materia"
+    usuarios |o..o{ derivaciones : "cod_psicologa_solicitada"
+    docentes ||--o{ docente_materias : "cod_docente"
+    materias ||--o{ docente_materias : "cod_materia"
+    usuarios ||..o| docentes : "cod_usuario"
+    estudiantes ||--o{ estudiante_responsables : "cod_estudiante"
+    responsables ||--o{ estudiante_responsables : "cod_responsable"
+    historias_clinicas ||..o{ historia_familiares : "cod_historia"
+    historias_clinicas ||--o{ historia_opciones : "cod_historia"
+    opciones_historia ||--o{ historia_opciones : "cod_opcion"
+    estudiantes ||..o{ historial_academico : "cod_estudiante"
+    secciones ||..o{ historial_academico : "cod_seccion"
+    citas |o..o{ historias_clinicas : "cod_cita_origen"
+    derivaciones |o..o{ historias_clinicas : "cod_derivacion_origen"
+    estudiantes ||..o{ historias_clinicas : "cod_estudiante"
+    usuarios ||..o{ historias_clinicas : "cod_psicologa"
+    derivaciones |o..o{ informe_individual : "cod_derivacion"
+    estudiantes ||..o{ informe_individual : "cod_estudiante"
+    historias_clinicas |o..o{ informe_individual : "cod_historia"
+    informes ||--o| informe_individual : "cod_informe"
+    historia_anexos |o..o{ informe_individual : "cod_anexo_historico"
+    informes ||--o| informe_resumen : "cod_informe"
+    usuarios ||..o{ informes : "cod_elaborado_por"
+    grupos_opciones_historia ||..o{ opciones_historia : "cod_grupo"
+    modulos ||..o{ permisos : "cod_modulo"
+    roles ||..o{ permisos : "cod_rol"
+    cursos ||..o{ secciones : "cod_curso"
+    paralelos ||..o{ secciones : "cod_paralelo"
+    derivaciones |o..o{ historia_anexos : "cod_derivacion"
+    citas |o..o{ historia_anexos : "cod_proxima_cita"
+    citas |o..o{ historia_anexos : "cod_cita"
+    historias_clinicas ||..o{ historia_anexos : "cod_historia"
+    usuarios ||..o{ historia_anexos : "cod_psicologa"
+    roles ||..o{ usuarios : "cod_rol"

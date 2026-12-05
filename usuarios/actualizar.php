@@ -175,7 +175,7 @@ try {
     $correoBaseDatos = $correo !== '' ? $correo : null;
 
     if ($cambiarPassword) {
-        $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+        $passwordHash = login_clave_hash($password);
 
         if ($passwordHash === false) {
             regresarAEdicion(

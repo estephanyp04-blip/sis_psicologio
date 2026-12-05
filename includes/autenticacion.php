@@ -5,6 +5,7 @@ if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
 }
 
 require_once __DIR__ . '/../config/conexion_login.php';
+require_once __DIR__ . '/claves.php';
 require_once __DIR__ . '/politica_acceso.php';
 require_once __DIR__ . '/auditoria.php';
 require_once __DIR__ . '/avisos.php';
@@ -132,8 +133,8 @@ function login_comprobar(string $usuario, #[SensitiveParameter] string $clave): 
             }
         }
         if ($valido) {
-            if (password_needs_rehash($u['password'], PASSWORD_DEFAULT)) {
-                $nuevo = password_hash($clave, PASSWORD_DEFAULT);
+            if (login_clave_necesita_rehash($u['password'])) {
+                $nuevo = login_clave_hash($clave);
                 $s = login_bd()->prepare('UPDATE usuarios SET password=? WHERE cod_usuario=? AND password=?');
                 $s->bind_param('sis', $nuevo, $u['cod_usuario'], $u['password']);
                 $s->execute();

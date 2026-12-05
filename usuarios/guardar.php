@@ -96,7 +96,7 @@ if($resultadoUsuario->num_rows>0){
     regresarConError('El nombre de usuario ya está registrado.');
 }
 
-$passwordHash=password_hash($password,PASSWORD_DEFAULT);
+$passwordHash=login_clave_hash($password);
 $correoBaseDatos = $correo !== '' ? $correo : null;
 
 $conexion->begin_transaction();

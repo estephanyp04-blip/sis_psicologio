@@ -1,5 +1,11 @@
 # Registro de cambios
 
+## 2026-12-05 — Contraseñas y modelo de datos
+
+- Fijado Argon2id para hashes de contraseña con actualización gradual de hashes anteriores tras un inicio de sesión correcto.
+- Añadido el generador local de diagramas entidad-relación para draw.io, Mermaid y PlantUML, leyendo únicamente el SQL de instalación.
+- Verificación local: 141 archivos PHP sin errores de sintaxis; suites funcionales, recuperación y navegador completadas.
+
 ## 2026-11-20 — Retiro definitivo de Seguimientos
 
 - Corregidas las colisiones de funciones auxiliares entre suites de `tests/`; cada suite utiliza nombres propios. La prueba de avisos reutiliza el escape HTML real sin redeclararlo.
@@ -9,7 +15,7 @@
 - Migración 017: archivo clínico integrado en `historia_anexos`, vínculos históricos de informes conservados y módulo/permisos retirados. Respaldo cifrado obligatorio, huellas, validación referencial, inspección de dependencias y reanudación.
 - Estadísticas: gestión académica, indicadores individuales e impresión/PDF individual; comparación de historias/versiones sin conclusiones diagnósticas automáticas.
 - Informes nuevos basados en historias; totales y antecedentes históricos preservados. Actualizados requisitos, casos de uso, matriz de acceso, modelo, documentación y pruebas.
-- Resultados y archivos: [informe de implementación](documentacion/RETIRO_SEGUIMIENTOS_2026-11-20.md).
+- Los documentos completos de esa entrega se conservan en el historial de Git; el modelo vigente se genera desde `database/psicologia_db.sql`.
 
 
 ## Sin publicar
@@ -17,7 +23,7 @@
 - 19/11/2026: seguimiento individual integrado en Estadísticas y análisis con comparación de todos los apartados y versiones conservadas, cronología, filtros y archivo anterior de lectura.
 - Retiradas las altas independientes. El POST antiguo responde 410 tras validar acceso y CSRF. El cierre de derivaciones usa la historia vinculada y una acción explícita. No se eliminan datos anteriores.
 - Estadísticas, panel y nuevos informes cuentan historias por fecha de atención. Las ediciones no suman atenciones. Los mensuales nuevos guardan definición 2 y se conservan los totales anteriores. Se distinguen datos no registrados; no se infieren diagnósticos ni mejoría.
-- [Informe técnico y propuesta académica con diagramas](documentacion/SEGUIMIENTO_PSICOLOGICO_2026-11-19.md). Se reutiliza el versionado de 016 sin nuevas operaciones DDL.
+- Se reutiliza el versionado de 016 sin nuevas operaciones DDL. Los documentos completos de esa entrega se conservan en el historial de Git.
 
 - Limpieza de documentación: consolidado el informe de interfaz en este registro y retirada la revisión ISO preliminar, sustituida por [el análisis actualizado](ANALISIS_ISO_2026-11-13.md) y [la documentación del SGSI](seguridad/README.md). Los informes completos anteriores permanecen en el historial de Git.
 - La configuración personal de VS Code deja de versionarse; se conserva localmente. Se excluyen archivos temporales, copias de edición y restos de conflictos.
